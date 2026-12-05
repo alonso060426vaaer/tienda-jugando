@@ -1,0 +1,124 @@
+{% from "partials/iconos.html" import icono %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ app_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', 'Segoe UI', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif']
+          },
+          colors: {
+            marca: {
+              50:'#fbf4f0', 100:'#f6e4da', 200:'#edc6b2', 300:'#e0a184', 400:'#d27b58',
+              500:'#c4603b', 600:'#ad4c2c', 700:'#8f3d25', 800:'#743324', 900:'#5f2c21'
+            },
+            tinta: { 600:'#57504a', 700:'#3d3832', 800:'#2a2622', 900:'#1d1a17' },
+            crema: { 50:'#fdfbf8', 100:'#f8f5f0', 200:'#efe9e0', 300:'#e3dacd' },
+            // Grises cálidos: las pantallas que aún usan "slate" toman el mismo tono.
+            slate: { 50:'#faf8f5', 100:'#f3efe9', 200:'#e7e0d6', 300:'#d6ccbe', 400:'#a89c8d',
+                     500:'#7d7266', 600:'#5d544b', 700:'#453e37', 800:'#2e2924', 900:'#1d1a17' }
+          },
+          boxShadow: {
+            suave: '0 1px 2px rgba(29,26,23,.05), 0 8px 24px -12px rgba(29,26,23,.18)',
+            marca: '0 12px 28px -12px rgba(173,76,44,.55)'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/css/estilos.css?v=3">
+</head>
+<body class="min-h-screen bg-crema-100 text-tinta-800 antialiased {% if usuario %}con-menu{% endif %}">
+
+{% if usuario %}
+  {# ===================== Personal: menú lateral ===================== #}
+  {% include "partials/sidebar.html" %}
+  <div class="lg:pl-64 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-crema-100/85 backdrop-blur border-b border-crema-300/70 no-print">
+      <div class="h-16 px-4 lg:px-8 flex items-center gap-3">
+        <button type="button" class="lg:hidden -ml-1 p-2 rounded-lg hover:bg-crema-200" data-abrir-menu aria-label="Abrir menú">
+          {{ icono('menu', 'w-6 h-6') }}
+        </button>
+        <form action="/catalogo" method="get" class="flex-1 max-w-lg relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-tinta-600/60">{{ icono('buscar', 'w-4 h-4') }}</span>
+          <input type="search" name="q" placeholder="Buscar prenda, marca o SKU…"
+                 value="{{ request.query_params.get('q', '') if request.url.path == '/catalogo' else '' }}"
+                 class="w-full rounded-full border border-crema-300 bg-white pl-9 pr-4 py-2 text-sm
+                        focus:outline-none focus:ring-2 focus:ring-marca-300 focus:border-marca-400">
+        </form>
+        <span class="hidden md:inline-flex items-center gap-2 text-xs font-semibold text-tinta-600">
+          {{ icono('reloj', 'w-4 h-4 text-marca-500') }} {{ ahora | fecha_hora }}
+        </span>
+      </div>
+    </header>
+
+    {% include "partials/flash.html" %}
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-8 py-6">
+      {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="px-4 lg:px-8 py-4 text-xs text-tinta-600/80 no-print">
+      {{ app_name }} · Precios con IGV incluido ({{ porcentaje_igv }}%)
+    </footer>
+  </div>
+
+{% else %}
+  {# ===================== Público: encabezado y pie ===================== #}
+  {% include "partials/navbar.html" %}
+  {% include "partials/flash.html" %}
+
+  {% block portada %}{% endblock %}
+
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-6 py-8">
+    {% block contenido_publico %}{{ self.contenido() }}{% endblock %}
+  </main>
+
+  <footer class="mt-12 bg-tinta-900 text-crema-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 py-12 grid gap-10 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <a href="/" class="inline-flex items-center gap-3">
+          <span class="grid place-items-center w-10 h-10 rounded-full bg-marca-500 text-white">{{ icono('percha', 'w-5 h-5') }}</span>
+          <span class="font-display text-2xl text-white">{{ app_name }}</span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed">Ropa para todos los días, por talla y color, con stock real en tienda. Todos los precios incluyen IGV.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Comprar</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a class="hover:text-white" href="/catalogo">Todo el catálogo</a></li>
+          <li><a class="hover:text-white" href="/catalogo?orden=reciente">Novedades</a></li>
+          <li><a class="hover:text-white" href="/catalogo?solo_con_stock=true">Con stock</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Tienda</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a class="hover:text-white" href="/login">Acceso del personal</a></li>
+          <li><span>Pago en efectivo, tarjeta, transferencia o Yape</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 lg:px-6 py-4 text-xs flex flex-wrap justify-between gap-2">
+        <span>© {{ ahora.year }} {{ app_name }}</span>
+        <span>Precios con IGV incluido ({{ porcentaje_igv }}%)</span>
+      </div>
+    </div>
+  </footer>
+{% endif %}
+
+  <script src="/static/js/app.js?v=2"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

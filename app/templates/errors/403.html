@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Sin permisos - {{ app_name }}{% endblock %}
+{% block contenido %}
+<div class="max-w-lg mx-auto text-center py-20">
+  <p class="text-6xl font-bold text-amber-500">403</p>
+  <h1 class="text-xl font-semibold mt-4">Acceso restringido</h1>
+  <p class="text-slate-500 mt-2">{{ mensaje | default('No tiene permisos para esta seccion.') }}</p>
+  <a href="/" class="inline-block mt-6 rounded-lg bg-marca-600 px-5 py-2 text-white
+                     hover:bg-marca-700">Volver al inicio</a>
+</div>
+{% endblock %}

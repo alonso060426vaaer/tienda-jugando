@@ -1,0 +1,36 @@
+{% from "partials/iconos.html" import icono %}
+{# Encabezado público (visitantes sin sesión). El personal usa el menú lateral. #}
+<div class="bg-tinta-900 text-crema-200/80 text-xs no-print">
+  <div class="max-w-7xl mx-auto px-4 lg:px-6 h-9 flex items-center justify-center sm:justify-between gap-4">
+    <span class="inline-flex items-center gap-2">{{ icono('cajas', 'w-4 h-4 text-marca-300') }} Stock real por talla y color</span>
+    <span class="hidden sm:inline-flex items-center gap-2">{{ icono('etiqueta', 'w-4 h-4 text-marca-300') }} Todos los precios incluyen IGV</span>
+  </div>
+</div>
+<header class="sticky top-0 z-40 bg-crema-50/90 backdrop-blur border-b border-crema-300/70 no-print">
+  <nav class="max-w-7xl mx-auto px-4 lg:px-6 h-[72px] flex items-center gap-4 lg:gap-8">
+    <a href="/" class="flex items-center gap-3 shrink-0">
+      <span class="grid place-items-center w-10 h-10 rounded-full bg-marca-500 text-white shadow-marca">{{ icono('percha', 'w-5 h-5') }}</span>
+      <span class="font-display text-2xl text-tinta-900 leading-none">{{ app_name }}</span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-tinta-700">
+      <a href="/catalogo" class="hover:text-marca-600 {% if request.url.path == '/catalogo' %}text-marca-600{% endif %}">Catálogo</a>
+      <a href="/catalogo?orden=reciente" class="hover:text-marca-600">Novedades</a>
+      <a href="/catalogo?genero=MUJER" class="hover:text-marca-600">Mujer</a>
+      <a href="/catalogo?genero=HOMBRE" class="hover:text-marca-600">Hombre</a>
+    </div>
+
+    <form action="/catalogo" method="get" class="hidden sm:block flex-1 max-w-sm ml-auto relative">
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta-600/60">{{ icono('buscar', 'w-4 h-4') }}</span>
+      <input type="search" name="q" placeholder="Busca polos, jeans, casacas…"
+             value="{{ request.query_params.get('q', '') }}"
+             class="w-full rounded-full border border-crema-300 bg-white pl-10 pr-4 py-2.5 text-sm
+                    focus:outline-none focus:ring-2 focus:ring-marca-300 focus:border-marca-400">
+    </form>
+
+    <a href="/login"
+       class="ml-auto sm:ml-0 inline-flex items-center gap-2 rounded-full bg-tinta-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-tinta-800">
+      {{ icono('usuario', 'w-4 h-4') }} Ingresar
+    </a>
+  </nav>
+</header>

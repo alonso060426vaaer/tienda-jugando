@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titulo %}Kardex {{ variante.sku }} - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<a href="/admin/productos/{{ variante.producto_id }}/variantes"
+   class="text-sm text-marca-600 hover:underline">&larr; Volver a variantes</a>
+
+<div class="mt-3 mb-6">
+  <h1 class="text-2xl font-bold">Kardex de {{ variante.sku }}</h1>
+  <p class="text-slate-500">
+    {{ variante.producto.nombre }} &middot; Talla {{ variante.talla | talla }}
+    &middot; {{ variante.color }} &middot; Precio {{ variante.precio | moneda }}
+  </p>
+</div>
+
+<div class="grid sm:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Stock actual</p>
+    <p class="text-3xl font-bold mt-1
+               {% if variante.stock == 0 %}text-red-600
+               {% elif variante.stock_critico %}text-amber-600{% endif %}">
+      {{ variante.stock }}
+    </p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Stock mínimo</p>
+    <p class="text-3xl font-bold mt-1">{{ variante.stock_minimo }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Valorizado</p>
+    <p class="text-3xl font-bold mt-1">{{ (variante.stock * variante.precio) | moneda }}</p>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-500">
+      <tr>
+        <th class="px-4 py-3">Fecha</th>
+        <th class="px-4 py-3">Tipo</th>
+        <th class="px-4 py-3 text-center">Cantidad</th>
+        <th class="px-4 py-3 text-center">Antes</th>
+        <th class="px-4 py-3 text-center">Después</th>
+        <th class="px-4 py-3">Usuario</th>
+        <th class="px-4 py-3">Motivo</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for movimiento in movimientos %}
+        <tr>
+          <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
+            {{ movimiento.creado_en | fecha_hora }}
+          </td>
+          <td class="px-4 py-3">{{ movimiento.tipo.etiqueta }}</td>
+          <td class="px-4 py-3 text-center font-medium
+                     {% if movimiento.es_entrada %}text-emerald-600{% else %}text-red-600{% endif %}">
+            {{ movimiento.cantidad }}
+          </td>
+          <td class="px-4 py-3 text-center text-slate-400">{{ movimiento.stock_anterior }}</td>
+          <td class="px-4 py-3 text-center font-medium">{{ movimiento.stock_nuevo }}</td>
+          <td class="px-4 py-3 text-slate-500">
+            {{ movimiento.usuario.nombre_completo if movimiento.usuario else 'Sistema' }}
+          </td>
+          <td class="px-4 py-3 text-slate-500 text-xs">{{ movimiento.motivo or '' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if not movimientos %}
+    <p class="p-8 text-center text-slate-500 text-sm">Esta variante no registra movimientos.</p>
+  {% endif %}
+</div>
+{% endblock %}

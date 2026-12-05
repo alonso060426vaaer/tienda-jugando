@@ -1,0 +1,31 @@
+# --- Framework web ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# --- Base de datos ---
+SQLAlchemy==2.0.36
+alembic==1.14.0
+# Descomentar al migrar a PostgreSQL:
+# psycopg[binary]==3.2.3
+
+# --- Validacion y configuracion ---
+pydantic==2.10.4
+pydantic-settings==2.7.0
+email-validator==2.2.0
+python-dotenv==1.0.1
+
+# --- Vistas y sesiones ---
+Jinja2==3.1.5
+itsdangerous==2.2.0
+
+# --- Seguridad ---
+bcrypt==4.2.1
+
+# --- Imagenes ---
+pillow==11.1.0
+
+# --- Pruebas ---
+pytest==8.3.4
+pytest-cov==6.0.0
+httpx==0.28.1

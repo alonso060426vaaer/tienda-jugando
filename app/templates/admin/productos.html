@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titulo %}Productos - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Productos</h1>
+  <a href="/admin/productos/nuevo"
+     class="rounded-lg bg-marca-600 px-4 py-2 text-white text-sm hover:bg-marca-700">
+    Nuevo producto
+  </a>
+</div>
+
+{% if productos %}
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Producto</th>
+          <th class="px-4 py-3">Categoría</th>
+          <th class="px-4 py-3">Género</th>
+          <th class="px-4 py-3 text-center">Variantes</th>
+          <th class="px-4 py-3 text-center">Stock</th>
+          <th class="px-4 py-3 text-right">Precio</th>
+          <th class="px-4 py-3 text-center">Estado</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for producto in productos %}
+          <tr class="hover:bg-slate-50 {% if not producto.activo %}opacity-60{% endif %}">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-12 bg-slate-100 rounded-lg overflow-hidden shrink-0 ring-1 ring-slate-200">
+                  {{ ilustracion_producto(producto, 'w-full h-full object-cover') }}
+                </div>
+                <div>
+                  <p class="font-medium">{{ producto.nombre }}</p>
+                  <p class="text-xs text-slate-500">{{ producto.marca or 'Sin marca' }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-slate-500">{{ producto.categoria.nombre }}</td>
+            <td class="px-4 py-3 text-slate-500">{{ producto.genero.etiqueta }}</td>
+            <td class="px-4 py-3 text-center">{{ producto.variantes | length }}</td>
+            <td class="px-4 py-3 text-center">{{ producto.stock_total }}</td>
+            <td class="px-4 py-3 text-right">
+              {% if producto.precio_minimo %}{{ producto.precio_minimo | moneda }}{% else %}-{% endif %}
+            </td>
+            <td class="px-4 py-3 text-center">
+              {% if producto.activo %}
+                <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-700">Activo</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-xs bg-slate-200 text-slate-600">Inactivo</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+              <a href="/admin/productos/{{ producto.id }}/variantes"
+                 class="text-marca-600 hover:underline text-xs">Variantes</a>
+              <a href="/admin/productos/{{ producto.id }}/editar"
+                 class="text-slate-600 hover:underline text-xs">Editar</a>
+              {% if producto.activo %}
+                <form method="post" action="/admin/productos/{{ producto.id }}/desactivar"
+                      class="inline">
+                  <button class="text-amber-600 hover:underline text-xs">Desactivar</button>
+                </form>
+              {% else %}
+                <form method="post" action="/admin/productos/{{ producto.id }}/reactivar"
+                      class="inline">
+                  <button class="text-emerald-600 hover:underline text-xs">Reactivar</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="rounded-xl border border-dashed border-slate-300 p-16 text-center">
+    <p class="text-slate-600 font-medium">Aún no hay productos</p>
+    <a href="/admin/productos/nuevo"
+       class="inline-block mt-4 rounded-lg bg-marca-600 px-5 py-2 text-white hover:bg-marca-700">
+      Crear el primero
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

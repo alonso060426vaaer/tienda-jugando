@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Devoluciones - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1 class="text-2xl font-bold mb-6">Devoluciones</h1>
+
+{% if devoluciones %}
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Código</th>
+          <th class="px-4 py-3">Fecha</th>
+          <th class="px-4 py-3">Venta</th>
+          <th class="px-4 py-3">Registrada por</th>
+          <th class="px-4 py-3">Motivo</th>
+          <th class="px-4 py-3 text-right">Devuelto</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for devolucion in devoluciones %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <a href="/devoluciones/{{ devolucion.id }}"
+                 class="font-mono text-marca-600 hover:underline">{{ devolucion.codigo }}</a>
+            </td>
+            <td class="px-4 py-3 text-slate-500">{{ devolucion.fecha | fecha_hora }}</td>
+            <td class="px-4 py-3">
+              <a href="/ventas/{{ devolucion.venta_id }}/comprobante"
+                 class="font-mono text-slate-600 hover:underline">{{ devolucion.venta.codigo }}</a>
+            </td>
+            <td class="px-4 py-3 text-slate-500">{{ devolucion.usuario.nombre_completo }}</td>
+            <td class="px-4 py-3 text-slate-500 max-w-xs truncate">{{ devolucion.motivo }}</td>
+            <td class="px-4 py-3 text-right font-medium">{{ devolucion.total_devuelto | moneda }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "partials/paginacion.html" %}
+{% else %}
+  <div class="rounded-xl border border-dashed border-slate-300 p-16 text-center text-slate-500">
+    Todavia no se registro ninguna devolución.
+  </div>
+{% endif %}
+{% endblock %}

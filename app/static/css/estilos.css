@@ -1,0 +1,120 @@
+/* Ajustes propios que complementan a Tailwind. */
+
+/* Truncado a dos líneas para los nombres de producto en la grilla. */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Los formularios embebidos en filas de tabla no deben romper el layout. */
+table form {
+  display: contents;
+}
+
+/* Tablas de las pantallas internas: cabecera discreta y filas con respiro. */
+main table thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #7d7266;
+  background: #f6f2ec;
+}
+main table tbody tr:hover td {
+  background: #fcfaf7;
+}
+
+/* Campos: foco con el color de la marca en todas las pantallas. */
+main input:not([type="checkbox"]):not([type="radio"]):focus,
+main select:focus,
+main textarea:focus {
+  outline: none;
+  border-color: #d27b58;
+  box-shadow: 0 0 0 3px rgba(224, 161, 132, .35);
+}
+main input[type="checkbox"], main input[type="radio"] {
+  accent-color: #ad4c2c;
+}
+
+/* Botón principal reutilizable. */
+.btn-marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: 9999px;
+  background: #c4603b;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 12px 28px -12px rgba(173, 76, 44, .55);
+  transition: background .15s, transform .05s;
+}
+.btn-marca:hover { background: #ad4c2c; }
+.btn-marca:active { transform: translateY(1px); }
+.btn-marca:disabled { background: #d6ccbe; box-shadow: none; cursor: not-allowed; }
+
+/* Fichas de talla / color elegibles. */
+.opcion input { position: absolute; opacity: 0; pointer-events: none; }
+.opcion span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 3rem;
+  justify-content: center;
+  padding: .55rem .9rem;
+  border: 1.5px solid #e3dacd;
+  border-radius: .75rem;
+  background: #fff;
+  font-weight: 600;
+  font-size: .875rem;
+  cursor: pointer;
+  transition: all .15s;
+}
+.opcion span:hover { border-color: #d27b58; }
+.opcion input:checked + span { border-color: #1d1a17; background: #1d1a17; color: #fff; }
+.opcion input:disabled + span { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+.opcion input:focus-visible + span { outline: 2px solid #c4603b; outline-offset: 2px; }
+
+/* Entrada suave de los avisos. */
+.aparecer { animation: aparecer .25s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Ocultar flechas del input number en los contadores − / +. */
+.contador input::-webkit-outer-spin-button,
+.contador input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.contador input { -moz-appearance: textfield; }
+
+/* Al imprimir un comprobante solo debe salir el comprobante. */
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  .no-print,
+  [data-flash],
+  button,
+  form {
+    display: none !important;
+  }
+
+  .lg\:pl-64 { padding-left: 0 !important; }
+
+  #comprobante {
+    border: none !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+}
+
+/* Los códigos (V001-000013, SKU) no se parten en dos líneas. */
+main table .font-mono { white-space: nowrap; }
+
+/* En celular, las columnas de una grilla no deben crecer con su tabla:
+   así la tabla se desplaza dentro de su caja y la página no se sale de la pantalla. */
+main .grid > * { min-width: 0; }

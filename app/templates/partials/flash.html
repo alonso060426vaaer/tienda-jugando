@@ -1,0 +1,21 @@
+{% from "partials/iconos.html" import icono %}
+{# Mensajes de un solo uso guardados en la sesión. Los de éxito se cierran solos. #}
+{% if flashes %}
+  <div class="w-full max-w-7xl mx-auto px-4 lg:px-8 pt-4 space-y-2 no-print">
+    {% for aviso in flashes %}
+      {% set estilos = {
+        'exito': ('bg-emerald-50 border-emerald-200 text-emerald-900', 'check', 'text-emerald-600'),
+        'error': ('bg-red-50 border-red-200 text-red-900', 'alerta', 'text-red-600'),
+        'aviso': ('bg-amber-50 border-amber-200 text-amber-900', 'alerta', 'text-amber-600'),
+        'info':  ('bg-sky-50 border-sky-200 text-sky-900', 'info', 'text-sky-600')
+      } %}
+      {% set estilo = estilos.get(aviso.categoria, estilos['info']) %}
+      <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-suave aparecer {{ estilo[0] }}"
+           data-flash data-tipo="{{ aviso.categoria }}" role="status">
+        <span class="mt-0.5 {{ estilo[2] }}">{{ icono(estilo[1], 'w-5 h-5') }}</span>
+        <span class="flex-1">{{ aviso.mensaje }}</span>
+        <button type="button" class="opacity-50 hover:opacity-100" data-cerrar-flash aria-label="Cerrar">{{ icono('x', 'w-4 h-4') }}</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

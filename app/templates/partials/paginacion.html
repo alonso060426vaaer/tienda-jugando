@@ -1,0 +1,36 @@
+{# Paginador reutilizable.
+   Espera: paginacion (MetadatosPagina) y opcionalmente query_filtros (dict). #}
+{% if paginacion and paginacion.total_paginas > 1 %}
+  {% set base = query_filtros | default({}) %}
+  <nav class="flex items-center justify-center gap-1 mt-8 text-sm">
+
+    {% if paginacion.hay_anterior %}
+      <a href="?{{ base | urlencode }}{% if base %}&{% endif %}pagina={{ paginacion.pagina - 1 }}"
+         class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100">
+        Anterior
+      </a>
+    {% endif %}
+
+    {% for numero in paginacion.rango_visible() %}
+      {% if numero == paginacion.pagina %}
+        <span class="px-3 py-1.5 rounded bg-marca-600 text-white">{{ numero }}</span>
+      {% else %}
+        <a href="?{{ base | urlencode }}{% if base %}&{% endif %}pagina={{ numero }}"
+           class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100">
+          {{ numero }}
+        </a>
+      {% endif %}
+    {% endfor %}
+
+    {% if paginacion.hay_siguiente %}
+      <a href="?{{ base | urlencode }}{% if base %}&{% endif %}pagina={{ paginacion.pagina + 1 }}"
+         class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100">
+        Siguiente
+      </a>
+    {% endif %}
+
+    <span class="ml-3 text-slate-500">
+      {{ paginacion.total | numero }} resultado(s)
+    </span>
+  </nav>
+{% endif %}

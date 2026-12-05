@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block titulo %}Comprobante {{ venta.codigo }} - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <a href="/ventas" class="text-sm font-semibold text-marca-700 hover:underline">&larr; Volver a ventas</a>
+
+  <div class="flex flex-wrap gap-2">
+    {% if venta.admite_devolucion %}
+      <a href="/devoluciones/nueva/{{ venta.id }}"
+         class="rounded-full border border-crema-300 bg-white px-4 py-2 text-sm font-semibold hover:border-marca-400">
+        Registrar devolución
+      </a>
+    {% endif %}
+    <button onclick="window.print()"
+            class="rounded-full border border-crema-300 bg-white px-4 py-2 text-sm font-semibold hover:border-marca-400">
+      Imprimir
+    </button>
+    <a href="/carrito" class="btn-marca px-5 py-2 text-sm">Nueva venta</a>
+  </div>
+</div>
+
+<article class="bg-white rounded-2xl border border-slate-200 p-8 max-w-3xl mx-auto"
+         id="comprobante">
+
+  <header class="flex justify-between items-start border-b border-slate-200 pb-5">
+    <div>
+      <h1 class="text-xl font-bold">{{ app_name }}</h1>
+      <p class="text-sm text-slate-500">Comprobante de venta</p>
+    </div>
+    <div class="text-right">
+      <p class="font-mono text-lg font-bold">{{ venta.codigo }}</p>
+      <p class="text-sm text-slate-500">{{ venta.fecha | fecha_hora }}</p>
+      {% set colores_estado = {
+        'COMPLETADA': 'bg-emerald-100 text-emerald-700',
+        'ANULADA': 'bg-red-100 text-red-700',
+        'DEVUELTA_PARCIAL': 'bg-amber-100 text-amber-700',
+        'DEVUELTA': 'bg-slate-200 text-slate-700'
+      } %}
+      <span class="inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium
+                   {{ colores_estado.get(venta.estado.value, '') }}">
+        {{ venta.estado.etiqueta }}
+      </span>
+    </div>
+  </header>
+
+  <section class="grid sm:grid-cols-2 gap-4 py-5 text-sm border-b border-slate-200">
+    <div>
+      <p class="text-slate-500">Cliente</p>
+      <p class="font-medium">{{ venta.nombre_cliente }}</p>
+      {% if venta.cliente %}
+        <p class="text-slate-500">{{ venta.cliente.documento_legible }}</p>
+      {% endif %}
+    </div>
+    <div class="sm:text-right">
+      <p class="text-slate-500">Vendedor</p>
+      <p class="font-medium">{{ venta.usuario.nombre_completo }}</p>
+      <p class="text-slate-500">Pago: {{ venta.metodo_pago.etiqueta }}</p>
+    </div>
+  </section>
+
+  <table class="w-full text-sm my-5">
+    <thead class="text-left text-slate-500 border-b border-slate-200">
+      <tr>
+        <th class="py-2">Descripción</th>
+        <th class="py-2 text-center">Cant.</th>
+        <th class="py-2 text-right">P. unit.</th>
+        <th class="py-2 text-right">Dscto.</th>
+        <th class="py-2 text-right">Importe</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for detalle in venta.detalles %}
+        <tr>
+          <td class="py-2">
+            <p class="font-medium">{{ detalle.nombre_producto_snapshot }}</p>
+            <p class="text-xs text-slate-500">
+              Talla {{ detalle.talla_snapshot | replace('T_', '') }}
+              &middot; {{ detalle.color_snapshot }}
+              &middot; <span class="font-mono">{{ detalle.sku_snapshot }}</span>
+            </p>
+            {% if detalle.cantidad_devuelta > 0 %}
+              <p class="text-xs text-amber-600">
+                {{ detalle.cantidad_devuelta }} unidad(es) devuelta(s)
+              </p>
+            {% endif %}
+          </td>
+          <td class="py-2 text-center">{{ detalle.cantidad }}</td>
+          <td class="py-2 text-right">{{ detalle.precio_unitario | moneda }}</td>
+          <td class="py-2 text-right">
+            {% if detalle.descuento > 0 %}- {{ detalle.descuento | moneda }}{% else %}-{% endif %}
+          </td>
+          <td class="py-2 text-right font-medium">{{ detalle.total_linea | moneda }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <section class="flex justify-end">
+    <dl class="w-full sm:w-72 text-sm space-y-1">
+      <div class="flex justify-between">
+        <dt class="text-slate-500">Total bruto</dt>
+        <dd>{{ venta.total_bruto | moneda }}</dd>
+      </div>
+      {% if venta.descuento_total > 0 %}
+        <div class="flex justify-between text-amber-700">
+          <dt>Descuento</dt>
+          <dd>- {{ venta.descuento_total | moneda }}</dd>
+        </div>
+      {% endif %}
+      <div class="flex justify-between">
+        <dt class="text-slate-500">Base imponible</dt>
+        <dd>{{ venta.base_imponible | moneda }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-slate-500">IGV ({{ (venta.tasa_igv * 100) | round(0, 'floor') | int }}%)</dt>
+        <dd>{{ venta.igv | moneda }}</dd>
+      </div>
+      <div class="flex justify-between border-t border-slate-300 pt-2 text-lg font-bold">
+        <dt>Total</dt>
+        <dd class="text-marca-700">{{ venta.total | moneda }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  {% if venta.observaciones %}
+    <p class="mt-6 text-sm text-slate-600 border-t border-slate-200 pt-4 whitespace-pre-line">
+      <span class="font-medium">Observaciones:</span> {{ venta.observaciones }}
+    </p>
+  {% endif %}
+
+  <p class="mt-6 text-xs text-slate-400 text-center">
+    Los precios incluyen IGV. Documento generado por {{ app_name }}.
+  </p>
+</article>
+
+{% if devoluciones %}
+  <section class="max-w-3xl mx-auto mt-6 bg-white rounded-xl border border-slate-200 p-6">
+    <h2 class="font-semibold mb-3">Devoluciones de esta venta</h2>
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for devolucion in devoluciones %}
+        <li class="py-2 flex justify-between">
+          <span>
+            <a href="/devoluciones/{{ devolucion.id }}"
+               class="font-mono text-marca-600 hover:underline">{{ devolucion.codigo }}</a>
+            <span class="text-slate-500">&middot; {{ devolucion.fecha | fecha_hora }}</span>
+          </span>
+          <span class="font-medium">{{ devolucion.total_devuelto | moneda }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if usuario.es_admin and venta.es_anulable %}
+  <form method="post" action="/ventas/{{ venta.id }}/anular"
+        class="max-w-3xl mx-auto mt-6 bg-white rounded-xl border border-red-200 p-6"
+        onsubmit="return confirm('Anular la venta repone todo el stock. Confirma?')">
+    <h2 class="font-semibold text-red-700 mb-2">Anular venta</h2>
+    <p class="text-sm text-slate-500 mb-3">
+      La anulación devuelve al almacen todas las unidades vendidas.
+    </p>
+    <div class="flex gap-2">
+      <input name="motivo" required minlength="5" placeholder="Motivo de la anulación"
+             class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+      <button class="rounded-lg bg-red-600 px-4 py-2 text-white text-sm hover:bg-red-700">
+        Anular
+      </button>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

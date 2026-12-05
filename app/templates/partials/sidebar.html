@@ -1,0 +1,68 @@
+{% from "partials/iconos.html" import icono %}
+{# Menú lateral del personal. Se oculta en pantallas chicas y se abre con el botón ☰. #}
+{% set ruta = request.url.path %}
+{% macro enlace(href, texto, nombre_icono, activo, extra='') -%}
+  <a href="{{ href }}"
+     class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition
+            {% if activo %}bg-white/10 text-white{% else %}text-crema-200/70 hover:bg-white/5 hover:text-white{% endif %}">
+    <span class="{% if activo %}text-marca-300{% else %}text-crema-200/50 group-hover:text-marca-300{% endif %}">{{ icono(nombre_icono, 'w-5 h-5') }}</span>
+    <span class="flex-1">{{ texto }}</span>
+    {{ extra | safe }}
+  </a>
+{%- endmacro %}
+
+<div class="fixed inset-0 z-40 bg-tinta-900/50 hidden lg:hidden" data-fondo-menu></div>
+<aside class="fixed inset-y-0 left-0 z-50 w-64 bg-tinta-900 text-crema-100 flex flex-col
+              -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print" data-menu>
+  <div class="h-16 px-5 flex items-center gap-3 border-b border-white/10">
+    <span class="grid place-items-center w-9 h-9 rounded-full bg-marca-500 text-white shadow-marca">{{ icono('percha', 'w-5 h-5') }}</span>
+    <a href="/" class="font-display text-xl text-white leading-none">{{ app_name }}</a>
+    <button type="button" class="ml-auto lg:hidden p-1.5 rounded-lg hover:bg-white/10" data-cerrar-menu aria-label="Cerrar menú">{{ icono('x', 'w-5 h-5') }}</button>
+  </div>
+
+  <div class="px-4 pt-5">
+    <a href="/carrito"
+       class="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-white shadow-marca transition
+              {% if ruta.startswith('/carrito') %}bg-marca-600 ring-2 ring-marca-300/60{% else %}bg-marca-500 hover:bg-marca-600{% endif %}">
+      {{ icono('bolsa', 'w-5 h-5') }}
+      <span class="flex-1">Vender</span>
+      {% if items_carrito > 0 %}
+        <span class="min-w-6 h-6 px-2 grid place-items-center rounded-full bg-white text-marca-700 text-xs font-bold">{{ items_carrito }}</span>
+      {% endif %}
+    </a>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+    <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-[.14em] text-crema-200/40">Tienda</p>
+    {{ enlace('/catalogo', 'Catálogo', 'tienda', ruta.startswith('/catalogo') or ruta.startswith('/producto')) }}
+    {{ enlace('/ventas', 'Ventas', 'recibo', ruta.startswith('/ventas')) }}
+    {{ enlace('/devoluciones', 'Devoluciones', 'devolver', ruta.startswith('/devoluciones')) }}
+    {{ enlace('/clientes', 'Clientes', 'usuarios', ruta.startswith('/clientes')) }}
+
+    {% if usuario.es_admin %}
+      <p class="px-3 pt-6 pb-2 text-[11px] font-bold uppercase tracking-[.14em] text-crema-200/40">Administración</p>
+      {{ enlace('/admin', 'Panel', 'panel', ruta == '/admin') }}
+      {{ enlace('/admin/productos', 'Productos', 'etiqueta', ruta.startswith('/admin/productos')) }}
+      {{ enlace('/admin/categorias', 'Categorías', 'carpeta', ruta.startswith('/admin/categorias')) }}
+      {{ enlace('/inventario', 'Inventario', 'cajas', ruta.startswith('/inventario')) }}
+      {{ enlace('/reportes', 'Reportes', 'grafico', ruta.startswith('/reportes')) }}
+    {% endif %}
+  </nav>
+
+  <div class="p-4 border-t border-white/10">
+    <div class="flex items-center gap-3 px-2">
+      <span class="grid place-items-center w-9 h-9 rounded-full bg-crema-200 text-tinta-900 text-sm font-bold">
+        {{ usuario.nombre_completo.split()[0][:1] }}{{ (usuario.nombre_completo.split()[1:2] | first | default(''))[:1] }}
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold text-white truncate">{{ usuario.nombre_completo }}</p>
+        <p class="text-xs text-crema-200/50">{{ usuario.rol.etiqueta }}</p>
+      </div>
+      <form action="/logout" method="post">
+        <button class="p-2 rounded-lg text-crema-200/60 hover:text-white hover:bg-white/10" title="Cerrar sesión" aria-label="Cerrar sesión">
+          {{ icono('salir', 'w-5 h-5') }}
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>

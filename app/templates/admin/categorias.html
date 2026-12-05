@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Categorías - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1 class="text-2xl font-bold mb-6">Categorías</h1>
+
+<div class="grid lg:grid-cols-[1fr_320px] gap-6">
+
+  <section class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Nombre</th>
+          <th class="px-4 py-3">Slug</th>
+          <th class="px-4 py-3">Descripción</th>
+          <th class="px-4 py-3 text-center">Activa</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for categoria in categorias %}
+          <tr>
+            <form method="post" action="/admin/categorias/{{ categoria.id }}">
+              <td class="px-4 py-2">
+                <input name="nombre" value="{{ categoria.nombre }}" required
+                       class="w-full rounded border border-slate-300 px-2 py-1">
+              </td>
+              <td class="px-4 py-2 font-mono text-xs text-slate-400">{{ categoria.slug }}</td>
+              <td class="px-4 py-2">
+                <input name="descripcion" value="{{ categoria.descripcion or '' }}"
+                       class="w-full rounded border border-slate-300 px-2 py-1">
+              </td>
+              <td class="px-4 py-2 text-center">
+                <input type="checkbox" name="activo" value="true"
+                       {% if categoria.activo %}checked{% endif %}
+                       class="rounded border-slate-300">
+              </td>
+              <td class="px-4 py-2 text-right whitespace-nowrap">
+                <button class="text-marca-600 hover:underline text-xs">Guardar</button>
+              </td>
+            </form>
+            <td class="px-2 py-2">
+              <form method="post" action="/admin/categorias/{{ categoria.id }}/eliminar"
+                    onsubmit="return confirm('Eliminar la categoria definitivamente?')">
+                <button class="text-red-500 hover:text-red-700 text-xs">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if not categorias %}
+      <p class="p-8 text-center text-slate-500 text-sm">Aún no hay categorías.</p>
+    {% endif %}
+  </section>
+
+  <aside>
+    <form method="post" action="/admin/categorias"
+          class="bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
+      <h2 class="font-semibold">Nueva categoría</h2>
+      <div>
+        <label class="block font-medium mb-1" for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" required minlength="2"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2">
+      </div>
+      <div>
+        <label class="block font-medium mb-1" for="descripcion">Descripción</label>
+        <textarea id="descripcion" name="descripcion" rows="3"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+      </div>
+      <button class="w-full rounded-lg bg-marca-600 py-2 text-white hover:bg-marca-700">
+        Crear categoría
+      </button>
+      <p class="text-xs text-slate-400">
+        Una categoría con productos asociados no puede eliminarse: desactívela.
+      </p>
+    </form>
+  </aside>
+</div>
+{% endblock %}

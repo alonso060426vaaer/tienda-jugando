@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titulo %}Stock crítico - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<a href="/reportes" class="text-sm text-marca-600 hover:underline">&larr; Reportes</a>
+<h1 class="text-2xl font-bold mt-3 mb-1">Stock crítico</h1>
+<p class="text-slate-500 mb-6">
+  Variantes cuyo stock cayo a su umbral mínimo o por debajo.
+</p>
+
+<div class="grid sm:grid-cols-2 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-xs uppercase tracking-wide text-slate-400">En nivel crítico</p>
+    <p class="text-3xl font-bold mt-1 text-amber-600">{{ filas | length }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-xs uppercase tracking-wide text-slate-400">Agotadas</p>
+    <p class="text-3xl font-bold mt-1 text-red-600">{{ agotados | length }}</p>
+  </div>
+</div>
+
+{% if filas %}
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Producto</th>
+          <th class="px-4 py-3">Categoría</th>
+          <th class="px-4 py-3">SKU</th>
+          <th class="px-4 py-3 text-center">Stock</th>
+          <th class="px-4 py-3 text-center">Mínimo</th>
+          <th class="px-4 py-3 text-center">Faltante</th>
+          <th class="px-4 py-3 text-right">Precio</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for fila in filas %}
+          <tr class="{% if fila.agotado %}bg-red-50{% endif %}">
+            <td class="px-4 py-3">
+              <p class="font-medium">{{ fila.producto }}</p>
+              <p class="text-xs text-slate-500">Talla {{ fila.talla }} &middot; {{ fila.color }}</p>
+            </td>
+            <td class="px-4 py-3 text-slate-500">{{ fila.categoria }}</td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ fila.sku }}</td>
+            <td class="px-4 py-3 text-center font-bold
+                       {% if fila.agotado %}text-red-600{% else %}text-amber-600{% endif %}">
+              {{ fila.stock }}
+            </td>
+            <td class="px-4 py-3 text-center text-slate-500">{{ fila.stock_minimo }}</td>
+            <td class="px-4 py-3 text-center font-medium">{{ fila.faltante }}</td>
+            <td class="px-4 py-3 text-right">{{ fila.precio | moneda }}</td>
+            <td class="px-4 py-3">
+              <form method="post" action="/inventario/ingresar" class="flex gap-1 justify-end">
+                <input type="hidden" name="variante_id" value="{{ fila.variante_id }}">
+                <input type="hidden" name="volver_a" value="/reportes/stock-critico">
+                <input type="hidden" name="motivo" value="Reposicion desde reporte de stock critico">
+                <input name="cantidad" type="number" min="1"
+                       value="{{ fila.faltante if fila.faltante > 0 else 10 }}"
+                       class="w-16 rounded border border-slate-300 px-2 py-1 text-xs">
+                <button class="rounded bg-emerald-600 px-3 py-1 text-white text-xs
+                               hover:bg-emerald-700">Reponer</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="rounded-xl border border-dashed border-emerald-300 bg-emerald-50 p-16 text-center">
+    <p class="text-emerald-700 font-medium">Todo el inventario esta por encima del umbral mínimo.</p>
+  </div>
+{% endif %}
+{% endblock %}

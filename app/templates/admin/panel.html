@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% from "partials/iconos.html" import icono %}
+{% block titulo %}Panel · {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-[.14em] text-marca-600">Administración</p>
+    <h1 class="font-display text-4xl text-tinta-900 mt-1">Hola, {{ usuario.nombre_completo.split()[0] }}</h1>
+    <p class="text-sm text-slate-500 mt-1">Así va la tienda.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/admin/productos/nuevo" class="inline-flex items-center gap-2 rounded-full border border-crema-300 bg-white px-4 py-2.5 text-sm font-semibold hover:border-marca-400">{{ icono('mas', 'w-4 h-4') }} Nuevo producto</a>
+    <a href="/carrito" class="btn-marca px-5 py-2.5 text-sm">{{ icono('bolsa', 'w-4 h-4') }} Vender</a>
+  </div>
+</div>
+
+{# ---------------- Indicadores ---------------- #}
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+  <div class="rounded-2xl bg-tinta-900 text-white p-5 relative overflow-hidden">
+    <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-marca-500/40 blur-2xl"></div>
+    <p class="relative text-xs font-bold uppercase tracking-wide text-crema-200/60">Vendido hoy</p>
+    <p class="relative font-display text-3xl mt-2">{{ resumen_hoy.total_facturado | moneda }}</p>
+    <p class="relative text-xs text-crema-200/70 mt-1">{{ resumen_hoy.total_ventas }} venta{{ 's' if resumen_hoy.total_ventas != 1 }} · {{ resumen_hoy.articulos_vendidos }} prenda{{ 's' if resumen_hoy.articulos_vendidos != 1 }}</p>
+  </div>
+  {% set tarjetas = [
+    ('Facturado total', resumen.total_facturado | moneda, (resumen.total_ventas | numero) ~ ' ventas · IGV ' ~ (resumen.total_igv | moneda), 'cartera', 'bg-emerald-50 text-emerald-700'),
+    ('Ticket promedio', resumen.ticket_promedio | moneda, (resumen.articulos_vendidos | numero) ~ ' prendas vendidas', 'recibo', 'bg-sky-50 text-sky-700'),
+    ('Valor del inventario', resumen.valor_inventario | moneda, (resumen.productos_activos | numero) ~ ' productos activos', 'cajas', 'bg-marca-50 text-marca-700')
+  ] %}
+  {% for titulo, valor, pie, nombre_icono, color in tarjetas %}
+    <div class="rounded-2xl bg-white border border-crema-300 shadow-suave p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ titulo }}</p>
+        <span class="grid place-items-center w-9 h-9 rounded-xl {{ color }}">{{ icono(nombre_icono, 'w-5 h-5') }}</span>
+      </div>
+      <p class="font-display text-3xl text-tinta-900 mt-2">{{ valor }}</p>
+      <p class="text-xs text-slate-500 mt-1">{{ pie }}</p>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid xl:grid-cols-[1fr_340px] gap-6 mb-6">
+  {# ---------------- Ventas por día ---------------- #}
+  <section class="rounded-2xl bg-white border border-crema-300 shadow-suave p-5 lg:p-6 overflow-hidden">
+    <div class="flex items-baseline justify-between mb-5">
+      <h2 class="font-bold text-tinta-900">Ventas de los últimos 14 días</h2>
+      <a href="/reportes/ventas" class="text-sm font-semibold text-marca-700 hover:underline">Ver reporte</a>
+    </div>
+    <div class="flex items-end gap-1.5 sm:gap-2 h-52">
+      {% for dia in dias %}
+        {% set alto = ((dia.total / maximo_dia * 100) | round(0, 'floor') | int) if maximo_dia > 0 else 0 %}
+        <div class="group relative flex-1 h-full flex flex-col justify-end items-center gap-1.5">
+          <div class="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-tinta-900 px-2.5 py-1.5 text-[11px] font-semibold text-white opacity-0 group-hover:opacity-100 transition z-10">
+            {{ dia.fecha.strftime('%d/%m') }} · {{ dia.total | moneda }} · {{ dia.ventas }} venta{{ 's' if dia.ventas != 1 }}
+          </div>
+          <div class="w-full rounded-t-lg {% if loop.last %}bg-marca-500{% elif dia.total > 0 %}bg-marca-200 group-hover:bg-marca-400{% else %}bg-crema-200{% endif %} transition"
+               style="height: {{ [alto, 2] | max }}%"></div>
+          <span class="text-[10px] font-semibold {% if loop.last %}text-marca-700{% else %}text-slate-400{% endif %}">{{ dia.fecha.day }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------------- Por método de pago ---------------- #}
+  <section class="rounded-2xl bg-white border border-crema-300 shadow-suave p-5 lg:p-6">
+    <h2 class="font-bold text-tinta-900 mb-1">Cómo pagan</h2>
+    <p class="text-xs text-slate-500 mb-5">Últimos 30 días</p>
+    {% set total_metodos = por_metodo | sum(attribute='total') %}
+    {% if por_metodo %}
+      <ul class="space-y-4">
+        {% for fila in por_metodo %}
+          {% set pct = ((fila.total / total_metodos * 100) | round | int) if total_metodos > 0 else 0 %}
+          <li>
+            <div class="flex justify-between text-sm"><span class="font-semibold">{{ fila.metodo }}</span><span class="text-slate-500">{{ fila.total | moneda }}</span></div>
+            <div class="mt-1.5 h-2 rounded-full bg-crema-200 overflow-hidden"><div class="h-full rounded-full bg-marca-500" style="width: {{ pct }}%"></div></div>
+            <p class="text-[11px] text-slate-400 mt-1">{{ pct }}% · {{ fila.cantidad }} venta{{ 's' if fila.cantidad != 1 }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-slate-500">Aún no hay ventas en este periodo.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6 mb-6">
+  <section class="rounded-2xl bg-white border border-crema-300 shadow-suave p-5 lg:p-6">
+    <div class="flex items-baseline justify-between mb-4">
+      <h2 class="font-bold text-tinta-900 flex items-center gap-2">
+        Stock crítico
+        {% if resumen.variantes_criticas %}<span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700">{{ resumen.variantes_criticas }}</span>{% endif %}
+      </h2>
+      <a href="/reportes/stock-critico" class="text-sm font-semibold text-marca-700 hover:underline">Ver todo</a>
+    </div>
+    {% if stock_critico %}
+      <ul class="divide-y divide-crema-200 text-sm">
+        {% for fila in stock_critico %}
+          <li class="py-2.5 flex justify-between items-center gap-3">
+            <span class="min-w-0">
+              <span class="font-semibold text-tinta-900">{{ fila.producto }}</span>
+              <span class="text-slate-500"> · {{ fila.talla }} · {{ fila.color }}</span>
+            </span>
+            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold {% if fila.agotado %}bg-red-50 text-red-700{% else %}bg-amber-50 text-amber-700{% endif %}">
+              {% if fila.agotado %}Agotado{% else %}{{ fila.stock }} de {{ fila.stock_minimo }}{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-slate-500">Todo el inventario está por encima del mínimo.</p>
+    {% endif %}
+  </section>
+
+  <section class="rounded-2xl bg-white border border-crema-300 shadow-suave p-5 lg:p-6">
+    <div class="flex items-baseline justify-between mb-4">
+      <h2 class="font-bold text-tinta-900">Lo más vendido</h2>
+      <a href="/reportes/mas-vendidos" class="text-sm font-semibold text-marca-700 hover:underline">Ver todo</a>
+    </div>
+    {% if mas_vendidos %}
+      <ol class="space-y-3 text-sm">
+        {% for fila in mas_vendidos %}
+          <li class="flex items-center gap-3">
+            <span class="grid place-items-center w-7 h-7 rounded-full {% if loop.first %}bg-marca-500 text-white{% else %}bg-crema-200 text-tinta-700{% endif %} text-xs font-bold">{{ loop.index }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="font-semibold text-tinta-900">{{ fila.producto }}</span>
+              <span class="text-slate-500"> · {{ fila.talla }} · {{ fila.color }}</span>
+            </span>
+            <span class="font-bold">{{ fila.unidades_vendidas }} u.</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="text-sm text-slate-500">Aún no hay ventas registradas.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="rounded-2xl bg-white border border-crema-300 shadow-suave overflow-hidden">
+  <div class="flex items-baseline justify-between px-5 lg:px-6 py-4 border-b border-crema-200">
+    <h2 class="font-bold text-tinta-900">Últimas ventas</h2>
+    <a href="/ventas" class="text-sm font-semibold text-marca-700 hover:underline">Ver histórico</a>
+  </div>
+  {% if ventas_recientes %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left"><th class="px-5 lg:px-6 py-2.5">Comprobante</th><th class="px-3 py-2.5">Fecha</th><th class="px-3 py-2.5">Cliente</th><th class="px-3 py-2.5">Vendedor</th><th class="px-5 lg:px-6 py-2.5 text-right">Total</th></tr></thead>
+        <tbody class="divide-y divide-crema-200">
+          {% for venta in ventas_recientes %}
+            <tr>
+              <td class="px-5 lg:px-6 py-3"><a href="/ventas/{{ venta.id }}/comprobante" class="font-mono font-semibold text-marca-700 hover:underline">{{ venta.codigo }}</a></td>
+              <td class="px-3 py-3 text-slate-500">{{ venta.fecha | fecha_hora }}</td>
+              <td class="px-3 py-3">{{ venta.nombre_cliente }}</td>
+              <td class="px-3 py-3 text-slate-500">{{ venta.usuario.nombre_completo }}</td>
+              <td class="px-5 lg:px-6 py-3 text-right font-bold">{{ venta.total | moneda }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="px-6 py-6 text-sm text-slate-500">Aún no hay ventas registradas.</p>
+  {% endif %}
+</section>
+{% endblock %}

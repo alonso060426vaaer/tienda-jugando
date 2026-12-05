@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/iconos.html" import icono %}
+{% block titulo %}Ingresar · {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<div class="max-w-5xl mx-auto grid lg:grid-cols-2 rounded-3xl overflow-hidden bg-white shadow-suave ring-1 ring-crema-300 my-4">
+  <div class="relative hidden lg:flex flex-col justify-end p-10 bg-tinta-900 text-white overflow-hidden">
+    <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-marca-500/40 blur-3xl"></div>
+    <span class="relative grid place-items-center w-12 h-12 rounded-full bg-marca-500 shadow-marca mb-auto">{{ icono('percha', 'w-6 h-6') }}</span>
+    <h2 class="relative font-display text-4xl leading-tight">Vende más rápido,<br><span class="italic text-marca-300">sin papeles</span>.</h2>
+    <ul class="relative mt-6 space-y-3 text-sm text-crema-200/80">
+      <li class="flex items-center gap-3">{{ icono('check', 'w-4 h-4 text-marca-300') }} Busca por nombre o SKU y agrega al instante</li>
+      <li class="flex items-center gap-3">{{ icono('check', 'w-4 h-4 text-marca-300') }} El stock se descuenta solo al cobrar</li>
+      <li class="flex items-center gap-3">{{ icono('check', 'w-4 h-4 text-marca-300') }} Comprobante listo para imprimir</li>
+    </ul>
+  </div>
+
+  <div class="p-8 sm:p-12">
+    <p class="text-xs font-bold uppercase tracking-[.14em] text-marca-600">Acceso del personal</p>
+    <h1 class="font-display text-4xl text-tinta-900 mt-2">Ingresar</h1>
+    <p class="text-sm text-slate-500 mt-2 mb-8">Para administradores y vendedores de la tienda.</p>
+
+    <form method="post" action="/login" class="space-y-5">
+      <input type="hidden" name="siguiente" value="{{ siguiente | default('/') }}">
+
+      <div>
+        <label class="block text-sm font-semibold mb-1.5" for="username">Usuario</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{{ icono('usuario', 'w-4 h-4') }}</span>
+          <input id="username" name="username" required autofocus autocomplete="username"
+                 value="{{ username | default('') }}" placeholder="Tu usuario"
+                 class="w-full rounded-xl border border-crema-300 bg-white pl-10 pr-3 py-3">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-1.5" for="password">Contraseña</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{{ icono('escudo', 'w-4 h-4') }}</span>
+          <input id="password" name="password" type="password" required autocomplete="current-password"
+                 placeholder="Tu contraseña"
+                 class="w-full rounded-xl border border-crema-300 bg-white pl-10 pr-3 py-3">
+        </div>
+      </div>
+
+      <button class="btn-marca w-full py-3.5 text-base">Ingresar {{ icono('flecha', 'w-5 h-5') }}</button>
+    </form>
+
+    <p class="text-xs text-slate-400 mt-8">Las cuentas del personal las crea el administrador de la tienda.</p>
+  </div>
+</div>
+{% endblock %}

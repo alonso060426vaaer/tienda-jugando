@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block titulo %}Inventario - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1 class="text-2xl font-bold mb-6">Movimientos de inventario</h1>
+
+<div class="grid lg:grid-cols-[1fr_320px] gap-6">
+
+  <section>
+    <form method="get" class="flex flex-wrap gap-2 mb-4 text-sm">
+      <select name="tipo" class="rounded-lg border border-slate-300 px-3 py-2">
+        <option value="">Todos los tipos</option>
+        {% for tipo in TIPOS_MOVIMIENTO %}
+          <option value="{{ tipo.value }}" {% if filtros.tipo == tipo %}selected{% endif %}>
+            {{ tipo.etiqueta }}
+          </option>
+        {% endfor %}
+      </select>
+      <button class="rounded-lg bg-marca-600 px-5 py-2 text-white hover:bg-marca-700">Filtrar</button>
+      <a href="/inventario" class="rounded-lg border border-slate-300 px-5 py-2 hover:bg-slate-50">
+        Limpiar
+      </a>
+    </form>
+
+    {% if movimientos %}
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-left text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Fecha</th>
+              <th class="px-4 py-3">Artículo</th>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3 text-center">Cantidad</th>
+              <th class="px-4 py-3 text-center">Antes</th>
+              <th class="px-4 py-3 text-center">Después</th>
+              <th class="px-4 py-3">Motivo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for movimiento in movimientos %}
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
+                  {{ movimiento.creado_en | fecha_hora }}
+                </td>
+                <td class="px-4 py-3">
+                  <a href="/inventario/variante/{{ movimiento.variante_id }}"
+                     class="font-mono text-xs text-marca-600 hover:underline">
+                    {{ movimiento.variante.sku }}
+                  </a>
+                  <p class="text-xs text-slate-500">{{ movimiento.variante.producto.nombre }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="px-2 py-0.5 rounded text-xs
+                    {% if movimiento.es_entrada %}bg-emerald-100 text-emerald-700
+                    {% else %}bg-red-100 text-red-700{% endif %}">
+                    {{ movimiento.tipo.etiqueta }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-center font-medium
+                           {% if movimiento.es_entrada %}text-emerald-600{% else %}text-red-600{% endif %}">
+                  {{ movimiento.cantidad }}
+                </td>
+                <td class="px-4 py-3 text-center text-slate-400">{{ movimiento.stock_anterior }}</td>
+                <td class="px-4 py-3 text-center font-medium">{{ movimiento.stock_nuevo }}</td>
+                <td class="px-4 py-3 text-slate-500 text-xs max-w-xs truncate">
+                  {{ movimiento.motivo or '' }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% include "partials/paginacion.html" %}
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-16 text-center text-slate-500">
+        No hay movimientos que coincidan con el filtro.
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-baseline justify-between mb-3">
+      <h2 class="font-semibold">Stock crítico</h2>
+      <a href="/reportes/stock-critico" class="text-xs text-marca-600 hover:underline">Ver todo</a>
+    </div>
+
+    {% if stock_critico %}
+      <ul class="divide-y divide-slate-100 text-sm">
+        {% for variante in stock_critico %}
+          <li class="py-2">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <p class="font-medium text-xs">{{ variante.producto.nombre }}</p>
+                <p class="text-xs text-slate-500">
+                  {{ variante.talla | talla }} / {{ variante.color }}
+                </p>
+              </div>
+              <span class="{% if variante.stock == 0 %}text-red-600{% else %}text-amber-600{% endif %}
+                           font-medium text-sm shrink-0">
+                {{ variante.stock }}/{{ variante.stock_minimo }}
+              </span>
+            </div>
+            <form method="post" action="/inventario/ingresar" class="flex gap-1 mt-1">
+              <input type="hidden" name="variante_id" value="{{ variante.id }}">
+              <input type="hidden" name="volver_a" value="/inventario">
+              <input type="hidden" name="motivo" value="Reposicion de stock critico">
+              <input name="cantidad" type="number" min="1" value="10"
+                     class="w-14 rounded border border-slate-300 px-1 py-0.5 text-xs">
+              <button class="rounded bg-emerald-600 px-2 py-0.5 text-white text-xs">Reponer</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-slate-500">Nada por reponer ahora mismo.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

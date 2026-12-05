@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva devolución - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<a href="/ventas/{{ venta.id }}/comprobante" class="text-sm text-marca-600 hover:underline">
+  &larr; Volver al comprobante
+</a>
+
+<h1 class="text-2xl font-bold mt-3 mb-1">Registrar devolución</h1>
+<p class="text-slate-500 mb-6">
+  Venta <span class="font-mono">{{ venta.codigo }}</span> &middot;
+  {{ venta.fecha | fecha_hora }} &middot; {{ venta.nombre_cliente }}
+</p>
+
+{% if not lineas %}
+  <div class="rounded-xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
+    Esta venta ya fue devuelta por completo.
+  </div>
+{% else %}
+  <form method="post" action="/devoluciones/nueva/{{ venta.id }}"
+        class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Artículo</th>
+          <th class="px-4 py-3 text-center">Vendido</th>
+          <th class="px-4 py-3 text-center">Ya devuelto</th>
+          <th class="px-4 py-3 text-center">Devolvible</th>
+          <th class="px-4 py-3 text-right">P. unit. neto</th>
+          <th class="px-4 py-3 text-center">A devolver</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for detalle in lineas %}
+          <tr>
+            <td class="px-4 py-3">
+              <p class="font-medium">{{ detalle.nombre_producto_snapshot }}</p>
+              <p class="text-xs text-slate-500">
+                Talla {{ detalle.talla_snapshot | replace('T_', '') }}
+                &middot; {{ detalle.color_snapshot }}
+                &middot; <span class="font-mono">{{ detalle.sku_snapshot }}</span>
+              </p>
+            </td>
+            <td class="px-4 py-3 text-center">{{ detalle.cantidad }}</td>
+            <td class="px-4 py-3 text-center">{{ detalle.cantidad_devuelta }}</td>
+            <td class="px-4 py-3 text-center font-medium">{{ detalle.cantidad_devolvible }}</td>
+            <td class="px-4 py-3 text-right">{{ detalle.precio_unitario_neto | moneda }}</td>
+            <td class="px-4 py-3 text-center">
+              <input type="number" name="cantidad_{{ detalle.id }}" value="0"
+                     min="0" max="{{ detalle.cantidad_devolvible }}"
+                     class="w-20 rounded border border-slate-300 px-2 py-1 text-center">
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="border-t border-slate-200 p-4 space-y-3">
+      <div>
+        <label class="block text-sm font-medium mb-1" for="motivo">Motivo de la devolución</label>
+        <textarea id="motivo" name="motivo" rows="2" required minlength="3"
+                  placeholder="Talla equivocada, prenda con falla, cambio de opinion..."
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <p class="text-xs text-slate-500">
+          Al confirmar, las unidades vuelven al stock en una sola transaccion.
+        </p>
+        <button class="rounded-lg bg-amber-500 px-5 py-2 text-white text-sm hover:bg-amber-600">
+          Registrar devolución
+        </button>
+      </div>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

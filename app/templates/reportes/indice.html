@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1 class="text-2xl font-bold">Reportes</h1>
+<p class="text-slate-500 mb-6">Periodo: {{ desde | fecha }} a {{ hasta | fecha }}</p>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  {% set tarjetas = [
+    ('Ventas del periodo', resumen.total_ventas | numero, ''),
+    ('Facturado', resumen.total_facturado | moneda, 'IGV ' ~ (resumen.total_igv | moneda)),
+    ('Ticket promedio', resumen.ticket_promedio | moneda, (resumen.articulos_vendidos | numero) ~ ' articulos'),
+    ('Devoluciones', resumen.total_devoluciones | numero, resumen.total_devuelto | moneda)
+  ] %}
+  {% for titulo, valor, pie in tarjetas %}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <p class="text-xs uppercase tracking-wide text-slate-400">{{ titulo }}</p>
+      <p class="text-2xl font-bold mt-1">{{ valor }}</p>
+      {% if pie %}<p class="text-xs text-slate-500 mt-1">{{ pie }}</p>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid lg:grid-cols-3 gap-4 mb-8">
+  <a href="/reportes/ventas"
+     class="bg-white rounded-xl border border-slate-200 p-6 hover:border-marca-400 hover:shadow">
+    <p class="font-semibold">Ventas por fecha</p>
+    <p class="text-sm text-slate-500 mt-1">Evolucion diaria o mensual de la facturacion</p>
+  </a>
+  <a href="/reportes/mas-vendidos"
+     class="bg-white rounded-xl border border-slate-200 p-6 hover:border-marca-400 hover:shadow">
+    <p class="font-semibold">Productos más vendidos</p>
+    <p class="text-sm text-slate-500 mt-1">Ranking por unidades netas, descontando devoluciones</p>
+  </a>
+  <a href="/reportes/stock-critico"
+     class="bg-white rounded-xl border border-slate-200 p-6 hover:border-marca-400 hover:shadow">
+    <p class="font-semibold">Stock crítico</p>
+    <p class="text-sm text-slate-500 mt-1">
+      Que hay que reponer
+      {% if resumen.variantes_criticas %}
+        <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-xs">
+          {{ resumen.variantes_criticas }}
+        </span>
+      {% endif %}
+    </p>
+  </a>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <section class="bg-white rounded-xl border border-slate-200 p-5">
+    <h2 class="font-semibold mb-3">Por método de pago</h2>
+    {% if por_metodo %}
+      <table class="w-full text-sm">
+        <tbody class="divide-y divide-slate-100">
+          {% for fila in por_metodo %}
+            <tr>
+              <td class="py-2">{{ fila.metodo }}</td>
+              <td class="py-2 text-center text-slate-500">{{ fila.cantidad }} venta(s)</td>
+              <td class="py-2 text-right font-medium">{{ fila.total | moneda }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-sm text-slate-500">Sin datos en el periodo.</p>
+    {% endif %}
+  </section>
+
+  <section class="bg-white rounded-xl border border-slate-200 p-5">
+    <h2 class="font-semibold mb-3">Por categoría</h2>
+    {% if por_categoria %}
+      <table class="w-full text-sm">
+        <tbody class="divide-y divide-slate-100">
+          {% for fila in por_categoria %}
+            <tr>
+              <td class="py-2">{{ fila.categoria }}</td>
+              <td class="py-2 text-center text-slate-500">{{ fila.unidades }} u.</td>
+              <td class="py-2 text-right font-medium">{{ fila.total | moneda }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-sm text-slate-500">Sin datos en el periodo.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% from "partials/iconos.html" import icono %}
+{# Cobro: cliente, método de pago, descuento y total. Un solo formulario, un solo botón. #}
+{% set vacio = not carrito or carrito.esta_vacio %}
+{% set iconos_pago = {'EFECTIVO': 'cartera', 'TARJETA': 'recibo', 'TRANSFERENCIA': 'devolver', 'YAPE': 'chispa'} %}
+
+<form method="post" action="/carrito/confirmar"
+      class="rounded-2xl bg-white border border-crema-300 shadow-suave overflow-hidden"
+      data-cobro data-total-bruto="{{ resumen.total_bruto }}" data-tasa="{{ porcentaje_igv }}">
+  <div class="px-5 py-4 border-b border-crema-200">
+    <h2 class="font-bold text-tinta-900">Cobro</h2>
+  </div>
+
+  <div class="p-5 space-y-5">
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="text-sm font-semibold" for="cliente_id">Cliente</label>
+        <a href="/clientes" class="text-xs font-semibold text-marca-700 hover:underline">+ Nuevo cliente</a>
+      </div>
+      <select id="cliente_id" name="cliente_id" class="w-full rounded-xl border border-crema-300 bg-white px-3 py-2.5 text-sm">
+        <option value="">Público general</option>
+        {% for cliente in clientes %}
+          <option value="{{ cliente.id }}" {% if carrito and carrito.cliente_id == cliente.id %}selected{% endif %}>
+            {{ cliente.nombre_completo }}{% if cliente.numero_documento %} · {{ cliente.numero_documento }}{% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <span class="block text-sm font-semibold mb-1.5">Método de pago</span>
+      <div class="grid grid-cols-2 gap-2">
+        {% for metodo in METODOS_PAGO %}
+          <label class="opcion relative">
+            <input type="radio" name="metodo_pago" value="{{ metodo.value }}" {% if loop.first %}checked{% endif %}>
+            <span class="w-full !justify-start">{{ icono(iconos_pago.get(metodo.value, 'cartera'), 'w-4 h-4') }} {{ metodo.etiqueta }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-semibold mb-1.5" for="descuento_total">Descuento</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">{{ simbolo_moneda }}</span>
+          <input id="descuento_total" name="descuento_total" type="number" step="0.01" min="0"
+                 max="{{ resumen.total_bruto }}" value="0.00" data-descuento
+                 class="w-full rounded-xl border border-crema-300 bg-white pl-9 pr-3 py-2.5 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-1.5" for="recibido">Recibe <span class="font-normal text-slate-400">(opcional)</span></label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">{{ simbolo_moneda }}</span>
+          <input id="recibido" type="number" step="0.10" min="0" data-recibido placeholder="0.00"
+                 class="w-full rounded-xl border border-crema-300 bg-white pl-9 pr-3 py-2.5 text-sm">
+        </div>
+      </div>
+    </div>
+
+    <details>
+      <summary class="text-sm font-semibold text-slate-500 cursor-pointer hover:text-tinta-900">Agregar observación</summary>
+      <textarea name="observaciones" rows="2" placeholder="Ej. Cambio de talla pendiente"
+                class="mt-2 w-full rounded-xl border border-crema-300 bg-white px-3 py-2 text-sm"></textarea>
+    </details>
+
+    <dl class="text-sm space-y-1.5 rounded-xl bg-crema-100 p-4">
+      <div class="flex justify-between"><dt class="text-slate-500">Prendas</dt><dd class="font-semibold">{{ resumen.cantidad_articulos }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Subtotal</dt><dd class="font-semibold">{{ resumen.total_bruto | moneda }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Base imponible</dt><dd data-base>{{ resumen.base_imponible | moneda }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">IGV ({{ porcentaje_igv }}%)</dt><dd data-igv>{{ resumen.igv | moneda }}</dd></div>
+      <div class="flex justify-between text-emerald-700 hidden" data-fila-vuelto><dt class="font-semibold">Vuelto</dt><dd class="font-bold" data-vuelto></dd></div>
+    </dl>
+  </div>
+
+  <div class="p-5 pt-0">
+    <button {% if vacio or lineas_sin_stock %}disabled{% endif %}
+            class="btn-marca w-full py-4 text-lg rounded-2xl !justify-between px-6">
+      <span class="inline-flex items-center gap-2">{{ icono('check', 'w-5 h-5') }} Cobrar</span>
+      <span data-total>{{ resumen.total | moneda }}</span>
+    </button>
+    <p class="text-xs text-slate-400 text-center mt-2">El stock se descuenta al cobrar, en una sola operación.</p>
+  </div>
+</form>
+
+<script>
+  (function () {
+    var form = document.querySelector("[data-cobro]");
+    if (!form) return;
+    var bruto = parseFloat(form.dataset.totalBruto) || 0;
+    var tasa = (parseFloat(form.dataset.tasa) || 0) / 100;
+    var simbolo = {{ simbolo_moneda | tojson }};
+    var fmt = function (n) { return simbolo + " " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    function recalcular() {
+      var descuento = Math.min(Math.max(parseFloat(form.querySelector("[data-descuento]").value) || 0, 0), bruto);
+      var total = Math.round((bruto - descuento) * 100) / 100;
+      var base = Math.round(total / (1 + tasa) * 100) / 100;
+      form.querySelector("[data-total]").textContent = fmt(total);
+      form.querySelector("[data-base]").textContent = fmt(base);
+      form.querySelector("[data-igv]").textContent = fmt(Math.round((total - base) * 100) / 100);
+      var recibido = parseFloat(form.querySelector("[data-recibido]").value);
+      var fila = form.querySelector("[data-fila-vuelto]");
+      if (recibido > 0) {
+        fila.classList.remove("hidden");
+        var vuelto = Math.round((recibido - total) * 100) / 100;
+        form.querySelector("[data-vuelto]").textContent = vuelto >= 0 ? fmt(vuelto) : "Faltan " + fmt(-vuelto);
+        fila.classList.toggle("text-red-600", vuelto < 0);
+        fila.classList.toggle("text-emerald-700", vuelto >= 0);
+      } else {
+        fila.classList.add("hidden");
+      }
+    }
+    form.addEventListener("input", recalcular);
+  })();
+</script>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}Más vendidos - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<a href="/reportes" class="text-sm text-marca-600 hover:underline">&larr; Reportes</a>
+<h1 class="text-2xl font-bold mt-3 mb-1">Productos más vendidos</h1>
+<p class="text-slate-500 mb-6">
+  Unidades netas: lo vendido menos lo devuelto. Periodo {{ desde | fecha }} a {{ hasta | fecha }}.
+</p>
+
+<form method="get" class="bg-white rounded-xl border border-slate-200 p-4 mb-5
+                          flex flex-wrap gap-3 items-end text-sm">
+  <div>
+    <label class="block font-medium mb-1" for="desde">Desde</label>
+    <input id="desde" type="date" name="desde" value="{{ desde }}"
+           class="rounded-lg border border-slate-300 px-3 py-2">
+  </div>
+  <div>
+    <label class="block font-medium mb-1" for="hasta">Hasta</label>
+    <input id="hasta" type="date" name="hasta" value="{{ hasta }}"
+           class="rounded-lg border border-slate-300 px-3 py-2">
+  </div>
+  <div>
+    <label class="block font-medium mb-1" for="limite">Mostrar</label>
+    <input id="limite" type="number" name="limite" min="1" max="100" value="{{ limite }}"
+           class="w-24 rounded-lg border border-slate-300 px-3 py-2">
+  </div>
+  <button class="rounded-lg bg-marca-600 px-5 py-2 text-white hover:bg-marca-700">Consultar</button>
+</form>
+
+{% if filas %}
+  {% set maximo = filas | map(attribute='unidades_vendidas') | max %}
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-4 py-3 w-12">#</th>
+          <th class="px-4 py-3">Producto</th>
+          <th class="px-4 py-3">SKU</th>
+          <th class="px-4 py-3 text-center">Unidades</th>
+          <th class="px-4 py-3 text-right">Facturado</th>
+          <th class="px-4 py-3 w-1/4"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for fila in filas %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-slate-400 font-medium">{{ loop.index }}</td>
+            <td class="px-4 py-3">
+              <p class="font-medium">{{ fila.producto }}</p>
+              <p class="text-xs text-slate-500">Talla {{ fila.talla }} &middot; {{ fila.color }}</p>
+            </td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ fila.sku }}</td>
+            <td class="px-4 py-3 text-center font-bold">{{ fila.unidades_vendidas }}</td>
+            <td class="px-4 py-3 text-right font-medium">{{ fila.total_facturado | moneda }}</td>
+            <td class="px-4 py-3">
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full"
+                     style="width: {{ (fila.unidades_vendidas / maximo * 100) | round(1) if maximo > 0 else 0 }}%"></div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="rounded-xl border border-dashed border-slate-300 p-16 text-center text-slate-500">
+    No hay ventas registradas en el periodo seleccionado.
+  </div>
+{% endif %}
+{% endblock %}

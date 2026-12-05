@@ -1,0 +1,50 @@
+{# Ficha de producto para la grilla del catálogo. Espera: ficha (FichaCatalogo). #}
+{% set producto = ficha.producto %}
+{% set colores = producto.colores_disponibles %}
+<article class="group">
+  <a href="/producto/{{ producto.slug }}" class="block">
+    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-crema-200 ring-1 ring-crema-300/60
+                shadow-suave transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg">
+      {{ ilustracion_producto(producto, 'w-full h-full object-cover transition duration-500 group-hover:scale-[1.04]') }}
+
+      {% if not ficha.tiene_stock %}
+        <span class="absolute top-3 left-3 rounded-full bg-tinta-900/90 px-3 py-1 text-[11px] font-bold text-white">Agotado</span>
+      {% elif ficha.stock_total <= 5 %}
+        <span class="absolute top-3 left-3 rounded-full bg-marca-500 px-3 py-1 text-[11px] font-bold text-white">Últimas {{ ficha.stock_total }}</span>
+      {% endif %}
+
+      {% if producto.tallas_disponibles %}
+        <div class="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition duration-300
+                    group-hover:translate-y-0 group-hover:opacity-100">
+          <div class="rounded-xl bg-white/95 backdrop-blur px-3 py-2 text-center text-xs font-semibold text-tinta-700 shadow">
+            Tallas: {% for t in producto.tallas_disponibles %}{{ t | talla }}{% if not loop.last %} · {% endif %}{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="pt-3 px-0.5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-[.12em] text-marca-600">{{ producto.categoria.nombre }}</p>
+          <h3 class="mt-1 font-semibold leading-snug text-tinta-900 line-clamp-2 group-hover:text-marca-700">{{ producto.nombre }}</h3>
+          {% if producto.marca %}<p class="text-xs text-slate-500 mt-0.5">{{ producto.marca }}</p>{% endif %}
+        </div>
+        <p class="text-right font-extrabold text-tinta-900 whitespace-nowrap">
+          {% if ficha.rango_precio %}<span class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">desde</span>{% endif %}
+          {{ ficha.precio_minimo | moneda }}
+        </p>
+      </div>
+
+      {% if colores %}
+        <div class="mt-2 flex items-center gap-1.5">
+          {% for color in colores[:5] %}
+            <span class="w-4 h-4 rounded-full ring-1 ring-black/10" style="background: {{ color_hex(color) }}" title="{{ color }}"></span>
+          {% endfor %}
+          {% if colores | length > 5 %}<span class="text-[11px] text-slate-500">+{{ colores | length - 5 }}</span>{% endif %}
+          <span class="ml-1 text-[11px] text-slate-500">{{ colores | length }} color{{ 'es' if colores | length != 1 }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </a>
+</article>

@@ -1,0 +1,77 @@
+{# Fila editable de variante + acciones rapidas de inventario. #}
+<tr class="{% if variante.stock_critico %}bg-amber-50{% endif %}">
+  <form method="post" action="/admin/variantes/{{ variante.id }}">
+    <td class="px-3 py-2 font-mono text-xs">{{ variante.sku }}</td>
+    <td class="px-3 py-2">
+      <select name="talla" class="rounded border border-slate-300 px-2 py-1">
+        {% for talla in TALLAS %}
+          <option value="{{ talla.value }}"
+            {% if variante.talla == talla %}selected{% endif %}>{{ talla | talla }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td class="px-3 py-2">
+      <input name="color" value="{{ variante.color }}" required
+             class="w-24 rounded border border-slate-300 px-2 py-1">
+    </td>
+    <td class="px-3 py-2">
+      <input name="precio" type="number" step="0.01" min="0.01"
+             value="{{ variante.precio }}" required
+             class="w-24 rounded border border-slate-300 px-2 py-1">
+    </td>
+    <td class="px-3 py-2 text-center font-medium
+               {% if variante.stock == 0 %}text-red-600
+               {% elif variante.stock_critico %}text-amber-600{% endif %}">
+      {{ variante.stock }}
+    </td>
+    <td class="px-3 py-2">
+      <input name="stock_minimo" type="number" min="0" value="{{ variante.stock_minimo }}"
+             class="w-16 rounded border border-slate-300 px-2 py-1">
+    </td>
+    <td class="px-3 py-2 text-center">
+      <input type="checkbox" name="activo" value="true"
+             {% if variante.activo %}checked{% endif %} class="rounded border-slate-300">
+    </td>
+    <td class="px-3 py-2 text-right whitespace-nowrap">
+      <button class="text-marca-600 hover:underline text-xs">Guardar</button>
+    </td>
+  </form>
+  <td class="px-2 py-2 whitespace-nowrap space-x-2">
+    <a href="/inventario/variante/{{ variante.id }}"
+       class="text-slate-600 hover:underline text-xs">Kardex</a>
+    <form method="post" action="/admin/variantes/{{ variante.id }}/eliminar"
+          class="inline" onsubmit="return confirm('Eliminar esta variante?')">
+      <button class="text-red-500 hover:text-red-700 text-xs">Eliminar</button>
+    </form>
+  </td>
+</tr>
+
+<tr class="bg-slate-50">
+  <td colspan="9" class="px-3 py-2">
+    <div class="flex flex-wrap gap-4 text-xs">
+
+      <form method="post" action="/inventario/ingresar" class="flex items-center gap-1">
+        <input type="hidden" name="variante_id" value="{{ variante.id }}">
+        <input type="hidden" name="volver_a" value="/admin/productos/{{ producto.id }}/variantes">
+        <span class="text-slate-500">Ingresar</span>
+        <input name="cantidad" type="number" min="1" value="1"
+               class="w-16 rounded border border-slate-300 px-2 py-1">
+        <input name="motivo" placeholder="Motivo"
+               class="w-40 rounded border border-slate-300 px-2 py-1">
+        <button class="rounded bg-emerald-600 px-2 py-1 text-white">Sumar stock</button>
+      </form>
+
+      <form method="post" action="/inventario/ajustar" class="flex items-center gap-1">
+        <input type="hidden" name="variante_id" value="{{ variante.id }}">
+        <input type="hidden" name="volver_a" value="/admin/productos/{{ producto.id }}/variantes">
+        <span class="text-slate-500">Ajustar a</span>
+        <input name="stock_real" type="number" min="0" value="{{ variante.stock }}"
+               class="w-16 rounded border border-slate-300 px-2 py-1">
+        <input name="motivo" required placeholder="Motivo del ajuste"
+               class="w-40 rounded border border-slate-300 px-2 py-1">
+        <button class="rounded bg-slate-600 px-2 py-1 text-white">Ajustar</button>
+      </form>
+
+    </div>
+  </td>
+</tr>

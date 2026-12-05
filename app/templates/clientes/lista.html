@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1 class="text-2xl font-bold mb-6">Clientes</h1>
+
+<div class="grid lg:grid-cols-[1fr_340px] gap-6">
+
+  <section>
+    <form method="get" class="flex gap-2 mb-4">
+      <input name="q" value="{{ busqueda }}" placeholder="Nombre, documento, correo o teléfono"
+             class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+      <button class="rounded-lg bg-marca-600 px-5 py-2 text-white text-sm hover:bg-marca-700">
+        Buscar
+      </button>
+    </form>
+
+    {% if clientes %}
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-left text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Nombre</th>
+              <th class="px-4 py-3">Documento</th>
+              <th class="px-4 py-3">Contacto</th>
+              <th class="px-4 py-3 text-center">Estado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for cliente in clientes %}
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-medium">{{ cliente.nombre_completo }}</td>
+                <td class="px-4 py-3 text-slate-500">{{ cliente.documento_legible }}</td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{ cliente.telefono or '' }}
+                  {% if cliente.email %}<br><span class="text-xs">{{ cliente.email }}</span>{% endif %}
+                </td>
+                <td class="px-4 py-3 text-center">
+                  {% if cliente.activo %}
+                    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-700">Activo</span>
+                  {% else %}
+                    <span class="px-2 py-0.5 rounded text-xs bg-slate-200 text-slate-600">Inactivo</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% include "partials/paginacion.html" %}
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
+        No hay clientes registrados con ese criterio.
+      </div>
+    {% endif %}
+  </section>
+
+  <aside>
+    <form method="post" action="/clientes"
+          class="bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
+      <h2 class="font-semibold">Nuevo cliente</h2>
+
+      <div>
+        <label class="block font-medium mb-1" for="nombre_completo">Nombre completo</label>
+        <input id="nombre_completo" name="nombre_completo" required minlength="3"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2">
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-medium mb-1" for="tipo_documento">Tipo</label>
+          <select id="tipo_documento" name="tipo_documento"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            {% for tipo in TIPOS_DOCUMENTO %}
+              <option value="{{ tipo.value }}">{{ tipo.etiqueta }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium mb-1" for="numero_documento">Número</label>
+          <input id="numero_documento" name="numero_documento"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2">
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-medium mb-1" for="telefono">Teléfono</label>
+        <input id="telefono" name="telefono"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2">
+      </div>
+
+      <div>
+        <label class="block font-medium mb-1" for="email">Correo</label>
+        <input id="email" name="email" type="email"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2">
+      </div>
+
+      <div>
+        <label class="block font-medium mb-1" for="direccion">Dirección</label>
+        <textarea id="direccion" name="direccion" rows="2"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+      </div>
+
+      <button class="w-full rounded-lg bg-marca-600 py-2 text-white hover:bg-marca-700">
+        Registrar cliente
+      </button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

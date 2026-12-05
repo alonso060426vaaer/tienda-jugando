@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% set es_edicion = producto is not none %}
+{% block titulo %}
+  {% if es_edicion %}Editar producto{% else %}Nuevo producto{% endif %} - {{ app_name }}
+{% endblock %}
+
+{% block contenido %}
+<a href="/admin/productos" class="text-sm text-marca-600 hover:underline">&larr; Volver</a>
+
+<h1 class="text-2xl font-bold mt-3 mb-6">
+  {% if es_edicion %}Editar producto{% else %}Nuevo producto{% endif %}
+</h1>
+
+<form method="post" enctype="multipart/form-data"
+      action="{% if es_edicion %}/admin/productos/{{ producto.id }}/editar{% else %}/admin/productos/nuevo{% endif %}"
+      class="bg-white rounded-xl border border-slate-200 p-6 max-w-3xl space-y-4 text-sm">
+
+  <div>
+    <label class="block font-medium mb-1" for="nombre">Nombre del producto</label>
+    <input id="nombre" name="nombre" required minlength="2"
+           value="{{ producto.nombre if es_edicion else '' }}"
+           placeholder="Polo basico algodon pima"
+           class="w-full rounded-lg border border-slate-300 px-3 py-2">
+  </div>
+
+  <div class="grid sm:grid-cols-3 gap-4">
+    <div>
+      <label class="block font-medium mb-1" for="categoria_id">Categoría</label>
+      <select id="categoria_id" name="categoria_id" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2">
+        {% for categoria in categorias %}
+          <option value="{{ categoria.id }}"
+            {% if es_edicion and producto.categoria_id == categoria.id %}selected{% endif %}>
+            {{ categoria.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block font-medium mb-1" for="marca">Marca</label>
+      <input id="marca" name="marca" value="{{ producto.marca or '' if es_edicion else '' }}"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2">
+    </div>
+
+    <div>
+      <label class="block font-medium mb-1" for="genero">Género</label>
+      <select id="genero" name="genero" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+        {% for genero in GENEROS %}
+          <option value="{{ genero.value }}"
+            {% if es_edicion and producto.genero == genero %}selected{% endif %}>
+            {{ genero.etiqueta }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label class="block font-medium mb-1" for="descripcion">Descripción</label>
+    <textarea id="descripcion" name="descripcion" rows="4"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2"
+    >{{ producto.descripcion or '' if es_edicion else '' }}</textarea>
+  </div>
+
+  <div>
+    <label class="block font-medium mb-1" for="imagen">Imagen</label>
+    <div class="flex items-start gap-4">
+      {% if es_edicion and producto.imagen %}
+        <img src="/static/{{ producto.imagen }}" alt=""
+             class="w-24 h-32 object-cover rounded border border-slate-200">
+      {% endif %}
+      <div class="flex-1">
+        <input id="imagen" name="imagen" type="file" accept=".jpg,.jpeg,.png,.webp"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
+        <p class="text-xs text-slate-400 mt-1">
+          JPG, PNG o WEBP. Al subir una nueva se reemplaza la anterior.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {% if es_edicion %}
+    <label class="flex items-center gap-2">
+      <input type="checkbox" name="activo" value="true"
+             {% if producto.activo %}checked{% endif %} class="rounded border-slate-300">
+      <span>Producto activo (visible en el catálogo)</span>
+    </label>
+  {% endif %}
+
+  <div class="flex gap-2 pt-2">
+    <button class="rounded-lg bg-marca-600 px-6 py-2 text-white hover:bg-marca-700">
+      {% if es_edicion %}Guardar cambios{% else %}Crear producto{% endif %}
+    </button>
+    <a href="/admin/productos"
+       class="rounded-lg border border-slate-300 px-6 py-2 hover:bg-slate-50">Cancelar</a>
+  </div>
+
+  {% if not es_edicion %}
+    <p class="text-xs text-slate-400">
+      Tras crear el producto se abre la pantalla de variantes para cargar tallas, colores y stock.
+    </p>
+  {% endif %}
+</form>
+{% endblock %}

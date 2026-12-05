@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "partials/iconos.html" import icono %}
+{% block titulo %}Catálogo · {{ app_name }}{% endblock %}
+
+{% block contenido %}
+{% set campo = "w-full rounded-xl border border-crema-300 bg-white px-3 py-2.5 text-sm" %}
+
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-[.14em] text-marca-600">Catálogo</p>
+    <h1 class="font-display text-4xl text-tinta-900 mt-1">
+      {% if filtros.busqueda %}“{{ filtros.busqueda }}”{% else %}Todas las prendas{% endif %}
+    </h1>
+    <p class="text-sm text-slate-500 mt-1">
+      {{ resultado.paginacion.total | numero }} producto{{ 's' if resultado.paginacion.total != 1 }}
+      {% if resultado.paginacion.total_paginas > 1 %}· página {{ resultado.paginacion.pagina }} de {{ resultado.paginacion.total_paginas }}{% endif %}
+    </p>
+  </div>
+
+  <form method="get" action="/catalogo" class="flex items-center gap-2">
+    {% for clave, valor in query_filtros.items() if clave != 'orden' %}
+      <input type="hidden" name="{{ clave }}" value="{{ valor }}">
+    {% endfor %}
+    <label for="orden_rapido" class="text-sm text-slate-500">Ordenar</label>
+    <select id="orden_rapido" name="orden" onchange="this.form.submit()"
+            class="rounded-full border border-crema-300 bg-white px-4 py-2 text-sm font-semibold">
+      {% for valor, texto in [('relevancia','Relevancia'), ('reciente','Más reciente'), ('precio_asc','Precio: menor a mayor'), ('precio_desc','Precio: mayor a menor'), ('nombre','Nombre')] %}
+        <option value="{{ valor }}" {% if filtros.orden == valor %}selected{% endif %}>{{ texto }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{# Categorías como pastillas: un clic filtra. #}
+<div class="flex gap-2 overflow-x-auto pb-2 mb-6">
+  <a href="/catalogo" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold border
+     {% if not filtros.categoria_id %}bg-tinta-900 border-tinta-900 text-white{% else %}bg-white border-crema-300 text-tinta-700 hover:border-marca-400{% endif %}">Todo</a>
+  {% for categoria in resultado.categorias %}
+    <a href="/catalogo?categoria_id={{ categoria.id }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold border
+       {% if filtros.categoria_id == categoria.id %}bg-tinta-900 border-tinta-900 text-white{% else %}bg-white border-crema-300 text-tinta-700 hover:border-marca-400{% endif %}">
+      {{ categoria.nombre }}
+    </a>
+  {% endfor %}
+</div>
+
+<div class="grid lg:grid-cols-[260px_1fr] gap-8">
+
+  {# ------------------ Panel de filtros ------------------ #}
+  <aside class="h-fit lg:sticky lg:top-24">
+    <details class="group rounded-2xl bg-white border border-crema-300 shadow-suave" open>
+      <summary class="flex items-center gap-2 px-5 py-4 font-bold cursor-pointer list-none lg:cursor-default">
+        {{ icono('filtro', 'w-4 h-4 text-marca-600') }} Filtros
+        
+      </summary>
+
+      <form method="get" action="/catalogo" class="px-5 pb-5 space-y-5 text-sm">
+        {% if filtros.busqueda %}<input type="hidden" name="q" value="{{ filtros.busqueda }}">{% endif %}
+        {% if filtros.categoria_id %}<input type="hidden" name="categoria_id" value="{{ filtros.categoria_id }}">{% endif %}
+        <input type="hidden" name="orden" value="{{ filtros.orden }}">
+
+        <div>
+          <span class="block font-semibold mb-2">Talla</span>
+          <div class="flex flex-wrap gap-1.5">
+            {% for talla in resultado.tallas %}
+              <label class="opcion relative">
+                <input type="radio" name="talla" value="{{ talla.value }}" {% if filtros.talla == talla %}checked{% endif %}>
+                <span class="!min-w-[2.6rem] !px-2.5 !py-1.5 !text-xs">{{ talla | talla }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <span class="block font-semibold mb-2">Color</span>
+          <div class="flex flex-wrap gap-2">
+            {% for color in resultado.colores %}
+              <label class="relative cursor-pointer" title="{{ color }}">
+                <input type="radio" name="color" value="{{ color }}" class="peer sr-only" {% if filtros.color == color %}checked{% endif %}>
+                <span class="block w-8 h-8 rounded-full ring-1 ring-black/10 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-tinta-900"
+                      style="background: {{ color_hex(color) }}"></span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-2" for="genero">Para</label>
+          <select id="genero" name="genero" class="{{ campo }}">
+            <option value="">Todos</option>
+            {% for genero in GENEROS %}
+              <option value="{{ genero.value }}" {% if filtros.genero == genero %}selected{% endif %}>{{ genero.etiqueta }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <span class="block font-semibold mb-2">Precio ({{ simbolo_moneda }})</span>
+          <div class="flex gap-2">
+            <input type="number" step="0.01" min="0" name="precio_min" placeholder="Mín." value="{{ filtros.precio_min or '' }}" class="{{ campo }}">
+            <input type="number" step="0.01" min="0" name="precio_max" placeholder="Máx." value="{{ filtros.precio_max or '' }}" class="{{ campo }}">
+          </div>
+          {% if resultado.precio_min_global %}
+            <p class="text-xs text-slate-400 mt-1.5">De {{ resultado.precio_min_global | moneda }} a {{ resultado.precio_max_global | moneda }}</p>
+          {% endif %}
+        </div>
+
+        <label class="flex items-center gap-2 font-medium">
+          <input type="checkbox" name="solo_con_stock" value="true" {% if filtros.solo_con_stock %}checked{% endif %} class="w-4 h-4 rounded">
+          Solo con stock
+        </label>
+
+        <div class="flex gap-2 pt-1">
+          <button class="btn-marca flex-1 py-2.5">Aplicar</button>
+          <a href="/catalogo" class="rounded-full border border-crema-300 px-4 py-2.5 font-semibold text-center hover:bg-crema-100">Limpiar</a>
+        </div>
+      </form>
+    </details>
+  </aside>
+
+  {# ------------------ Resultados ------------------ #}
+  <section>
+    {% if resultado.fichas %}
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-9">
+        {% for ficha in resultado.fichas %}
+          {% include "partials/card_producto.html" %}
+        {% endfor %}
+      </div>
+
+      {% with paginacion = resultado.paginacion %}
+        {% include "partials/paginacion.html" %}
+      {% endwith %}
+    {% else %}
+      <div class="rounded-2xl border border-dashed border-crema-300 bg-white p-16 text-center">
+        <span class="mx-auto grid place-items-center w-14 h-14 rounded-2xl bg-marca-50 text-marca-600">{{ icono('buscar', 'w-6 h-6') }}</span>
+        <p class="mt-4 font-semibold text-tinta-900">No hay prendas con esos filtros</p>
+        <p class="text-slate-500 text-sm mt-1">Prueba ampliando el rango de precio o quitando la talla.</p>
+        <a href="/catalogo" class="btn-marca mt-5 px-5 py-2.5 text-sm">Limpiar filtros</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

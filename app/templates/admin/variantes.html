@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Variantes de {{ producto.nombre }} - {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<a href="/admin/productos" class="text-sm text-marca-600 hover:underline">&larr; Volver a productos</a>
+
+<div class="flex items-center justify-between mt-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">{{ producto.nombre }}</h1>
+    <p class="text-slate-500 text-sm">
+      {{ producto.categoria.nombre }} &middot; {{ producto.genero.etiqueta }}
+      &middot; stock total: {{ producto.stock_total }}
+    </p>
+  </div>
+  <a href="/producto/{{ producto.slug }}"
+     class="text-sm rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50">
+    Ver en catálogo
+  </a>
+</div>
+
+<div class="grid lg:grid-cols-[1fr_340px] gap-6">
+
+  <section class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-slate-500">
+        <tr>
+          <th class="px-3 py-3">SKU</th>
+          <th class="px-3 py-3">Talla</th>
+          <th class="px-3 py-3">Color</th>
+          <th class="px-3 py-3">Precio</th>
+          <th class="px-3 py-3 text-center">Stock</th>
+          <th class="px-3 py-3">Mínimo</th>
+          <th class="px-3 py-3 text-center">Activa</th>
+          <th class="px-3 py-3"></th>
+          <th class="px-3 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for variante in variantes %}
+          {% include "admin/_fila_variante.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if not variantes %}
+      <p class="p-8 text-center text-slate-500 text-sm">
+        Este producto aún no tiene variantes. Cree la primera con el formulario de la derecha.
+      </p>
+    {% endif %}
+  </section>
+
+  <aside>
+    {% include "admin/_form_variante.html" %}
+  </aside>
+</div>
+{% endblock %}

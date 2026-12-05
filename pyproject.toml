@@ -1,0 +1,15 @@
+[project]
+name = "jugando"
+version = "1.0.0"
+description = "Sistema de catalogo y ventas de ropa"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
